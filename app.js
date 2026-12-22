@@ -31,6 +31,17 @@
   }
 
   function sendUsageLog(event, detail = "") {
+    // 1. Forward custom event to Google Analytics 4 (GA4) if loaded
+    if (typeof window.gtag === "function") {
+      try {
+        window.gtag("event", event, {
+          event_category: "rbi_defect_atlas",
+          event_label: String(detail || "").slice(0, 100),
+        });
+      } catch {}
+    }
+
+    // 2. Send detailed user log to Google Sheets Apps Script
     if (!USAGE_LOG_URL) return;
     try {
       const user = localStorage.getItem("rbi_mali_user_name_v1") || "ยังไม่ระบุชื่อ";

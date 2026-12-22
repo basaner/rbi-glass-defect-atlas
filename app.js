@@ -1,4 +1,59 @@
 (() => {
+  // ==================== USAGE TELEMETRY (GOOGLE SHEETS) ====================
+  const USAGE_LOG_URL = "https://script.google.com/macros/s/AKfycbxjXwV8E3Mce60FI1Uj9XJFyA7NvkJXESRDnVuZh03kgreVENnysqGgcRzcYtl6K805/exec";
+  const USAGE_LOG_SECRET = "rbi_log_2026";
+  const SESSION_ID = (() => {
+    let sid = sessionStorage.getItem("rbi_atlas_sid");
+    if (!sid) {
+      sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      sessionStorage.setItem("rbi_atlas_sid", sid);
+    }
+    return sid;
+  })();
+
+  function detectDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const os = /iPhone|iPad|iPod/i.test(ua)
+      ? "iOS"
+      : /Android/i.test(ua)
+      ? "Android"
+      : /Windows/i.test(ua)
+      ? "Windows"
+      : /Mac/i.test(ua)
+      ? "macOS"
+      : "Other";
+    const form = /Mobi|Android|iPhone/i.test(ua)
+      ? "Mobile"
+      : /iPad|Tablet/i.test(ua)
+      ? "Tablet"
+      : "Desktop";
+    return `${form} (${os})`;
+  }
+
+  function sendUsageLog(event, detail = "") {
+    if (!USAGE_LOG_URL) return;
+    try {
+      const user = localStorage.getItem("rbi_mali_user_name_v1") || "ยังไม่ระบุชื่อ";
+      const payload = JSON.stringify({
+        secret: USAGE_LOG_SECRET,
+        user,
+        event,
+        detail: String(detail || "").slice(0, 180),
+        device: detectDeviceLabel(),
+        sid: SESSION_ID,
+      });
+      fetch(USAGE_LOG_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Silent fail — never interrupt offline/shop-floor usage
+    }
+  }
+
   // ==================== AES-256-GCM DECRYPTION AUTH GATE ====================
   const KEY_STORAGE = "rbi_atlas_aes_key_v2";
   const FAIL_STORAGE = "rbi_atlas_fail_state_v1";
@@ -345,8 +400,10 @@
     if (state.section && state.quick === "critical") state.quick = "all";
     syncZoneUI();
     renderCatalog();
-    if (state.section) maliReactZone(state.section);
-    else maliSay(`แสดงครบทุกโซนแล้วค่ะ${maliCall()} อยากให้มะลิช่วยหาปัญหาไหนพิมพ์ค้นหาได้เลยนะคะ 🌸`);
+    if (state.section) {
+      maliReactZone(state.section);
+      sendUsageLog("filter_zone", `Zone ${state.section}`);
+    } else maliSay(`แสดงครบทุกโซนแล้วค่ะ${maliCall()} อยากให้มะลิช่วยหาปัญหาไหนพิมพ์ค้นหาได้เลยนะคะ 🌸`);
   }
 
   function syncZoneUI() {
@@ -742,6 +799,7 @@
     document.body.style.overflow = "hidden";
     history.replaceState(null, "", `#defect-${d.ce_number}`);
     maliReactDefect(d);
+    sendUsageLog("view_defect", `CE #${d.ce_number} ${d.name_th}`);
   }
 
   function renderChecklist(d) {
@@ -850,6 +908,7 @@
     if (view === "codes") renderCodesTable();
     window.scrollTo({ top: 0, behavior: "instant" });
     maliReactView(view);
+    sendUsageLog("view_tab", view);
   }
 
   // Bind Global Events
@@ -890,6 +949,7 @@
           const n = state.filteredIds.length;
           if (n > 0) maliSay(`มะลิค้นเจอ "${state.search.trim()}" ทั้งหมด ${n} รายการค่ะ${maliCall()} แตะดูรายละเอียดได้เลยนะคะ ✨`);
           else maliSay(`เอ๊ะ ยังไม่เจอคำว่า "${state.search.trim()}" ค่ะ${maliCall()} ลองพิมพ์คำสั้นลง เช่น ร้าว, ปาก, ก้น หรือตะเข็บดูนะคะ`);
+          sendUsageLog("search", `${state.search.trim()} (${n} results)`);
         }, 650);
       }
     });
@@ -1110,6 +1170,7 @@
     maliUserName = cleaned || "พี่";
     localStorage.setItem(MALI_NAME_KEY, maliUserName);
     maliSay(maliShiftGreeting(), true);
+    sendUsageLog("set_name", maliCall());
   }
 
   function initMaliCompanion() {
@@ -1140,6 +1201,7 @@
       } else {
         maliUserName = localStorage.getItem(MALI_NAME_KEY) || "พี่";
         maliSay(maliShiftGreeting(), true);
+        sendUsageLog("login", `returning (${maliCall()})`);
       }
     };
 

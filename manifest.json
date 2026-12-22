@@ -1,0 +1,10 @@
+{
+  "name": "RBI Glass Defect Atlas",
+  "short_name": "RBI Defects",
+  "description": "คู่มือวิเคราะห์และแก้ไขปัญหาขวดแก้ว RBI × CE-Consult",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0284c7",
+  "orientation": "portrait-primary"
+}

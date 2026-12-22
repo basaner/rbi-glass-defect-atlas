@@ -1,0 +1,8 @@
+build_webapp_data.py
+start_webapp.bat
+data/defects_data.json
+data/defects_data.js
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

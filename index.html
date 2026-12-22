@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light" data-lang="both">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RBI Defects" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230284C7'/%3E%3Cpath d='M15.5 7h5v3.2c0 .9.4 1.8 1 2.4l1.7 1.7c.8.8 1.3 2 1.3 3.2v9.5c0 1.4-1.1 2.5-2.5 2.5h-8c-1.4 0-2.5-1.1-2.5-2.5v-9.5c0-1.2.5-2.4 1.3-3.2l1.7-1.7c.6-.6 1-1.5 1-2.4V7z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <title>RBI Glass Defect Atlas — คู่มือวิเคราะห์และแก้ไขปัญหาขวดแก้ว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+  <!-- ==================== PASSWORD LOCK SCREEN ==================== -->
+  <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card" id="authCard">
+      <div class="auth-logo auth-mali-wrap" aria-hidden="true">
+        <img src="images/mali_happy.png" alt="น้องมะลิ" class="auth-mali-img" />
+      </div>
+      <div class="auth-kicker">RBI Internal Knowledge Base</div>
+      <h1 id="authTitle" class="auth-title">RBI Glass Defect Atlas</h1>
+      <p class="auth-sub">คู่มือวิเคราะห์และแก้ไขปัญหาขวดแก้ว • กรุณาใส่รหัสผ่านเพื่อเข้าใช้งาน</p>
+
+      <form id="authForm" class="auth-form" autocomplete="on">
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            id="authInput"
+            placeholder="ใส่รหัสผ่าน..."
+            autocomplete="current-password"
+            enterkeyhint="go"
+            required
+          />
+          <button type="button" class="auth-eye" id="authEye" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁️</button>
+        </div>
+        <label class="auth-remember">
+          <input type="checkbox" id="authRemember" checked />
+          <span>จำการเข้าสู่ระบบบนเครื่องนี้</span>
+        </label>
+        <div id="authError" class="auth-error" hidden>รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ</div>
+        <button type="submit" class="auth-submit">เข้าสู่ระบบ →</button>
+      </form>
+      <div class="auth-foot">🔒 เข้ารหัสข้อมูล AES-256-GCM • 112 ปัญหา • 343 รหัส RBI</div>
+    </div>
+  </div>
+
+  <!-- Sticky Glass Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#catalog" class="brand" id="brandHome">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#brandGrad)" />
+            <path d="M15.5 7h5v3.2c0 .9.4 1.8 1 2.4l1.7 1.7c.8.8 1.3 2 1.3 3.2v9.5c0 1.4-1.1 2.5-2.5 2.5h-8c-1.4 0-2.5-1.1-2.5-2.5v-9.5c0-1.2.5-2.4 1.3-3.2l1.7-1.7c.6-.6 1-1.5 1-2.4V7z" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+            <path d="M14.5 18.5h7" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0F172A" />
+                <stop offset="1" stop-color="#0284C7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Glass Defect Atlas</span>
+          <span class="brand-sub">RBI × CE-Consult Troubleshooting</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="catalog">
+          <span>คลังปัญหาขวด</span>
+          <span class="nav-pill" id="navCountCatalog">112</span>
+        </button>
+        <button class="nav-btn" data-view="cases">
+          <span>เคสจริง RBI</span>
+          <span class="nav-pill nav-pill-gold" id="navCountCases">6</span>
+        </button>
+        <button class="nav-btn" data-view="codes">
+          <span>รหัสปัญหา RBI</span>
+          <span class="nav-pill" id="navCountCodes">343</span>
+        </button>
+        <button class="nav-btn" data-view="favorites">
+          <span>รายการโปรด</span>
+          <span class="nav-pill" id="navCountFav">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="both" title="แสดงสองภาษา ไทย + อังกฤษ">TH+EN</button>
+          <button class="lang-btn" data-lang="th" title="ภาษาไทย">ไทย</button>
+          <button class="lang-btn" data-lang="en" title="English">EN</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="สลับโหมดสว่าง / มืด (Night Shift)" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="logoutBtn" title="ล็อกหน้าจอ / ออกจากระบบ" aria-label="Lock app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== VIEW 1: DEFECT CATALOG ==================== -->
+    <section id="view-catalog" class="view-section active">
+      <!-- Hero & Interactive Bottle Anatomy -->
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>ฐานข้อมูลปัญหาขวดแก้ว RBI • ออฟไลน์ 100%</span>
+          </div>
+          <h1 class="hero-title">
+            คู่มือวิเคราะห์และแก้ไข<br />
+            <span class="gradient-text">ปัญหาขวดแก้ว (Glass Defects)</span>
+          </h1>
+          <p class="hero-desc">
+            รวบรวมคู่มือมาตรฐาน CE-Consult ครบทุกโซนขวด พร้อมจุดตรวจสอบ 4 หมวดงานวิศวกรรม,
+            รหัสปัญหาโรงงาน RBI, แนวทาง How-to-GF และเคสแก้ปัญหาจริงจากไลน์ L11–L15
+          </p>
+
+          <!-- Omni Search -->
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="ค้นหาชื่อปัญหา (เช่น ก้นร้าว, Birdswing, ปากแตก), เลข CE (#33), รหัส RBI (101) หรือ IQ Scan..."
+              autocomplete="off"
+            />
+            <button class="search-clear" id="searchClear" hidden aria-label="ล้างคำค้น">✕</button>
+          </div>
+
+          <!-- Quick Filter Chips -->
+          <div class="quick-chips" id="quickChips">
+            <button class="chip active" data-quick="all">ทั้งหมด <span class="chip-n" id="cntAll">112</span></button>
+            <button class="chip chip-gold" data-quick="cases">★ มีเคสจริง RBI <span class="chip-n" id="cntCases">6</span></button>
+            <button class="chip chip-blue" data-quick="howto">📘 มี How-to-GF <span class="chip-n" id="cntHowto">23</span></button>
+            <button class="chip chip-red" data-quick="critical">🔥 Critical (E) <span class="chip-n" id="cntCrit">21</span></button>
+          </div>
+
+          <!-- Compact KPI Row -->
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong id="statDefects">112</strong>
+              <span>หัวข้อปัญหา</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong id="statChecks">1,983</strong>
+              <span>จุดตรวจสอบ</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong id="statCodes">343</strong>
+              <span>รหัส RBI</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong id="statPhotos">108</strong>
+              <span>ภาพถ่ายจริง</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Bottle Zone Navigator -->
+        <div class="hero-right">
+          <div class="bottle-card">
+            <div class="bottle-card-head">
+              <div>
+                <span class="bottle-card-kicker">Interactive Anatomy</span>
+                <h3>เลือกตำแหน่งบนขวดเพื่อกรองปัญหา</h3>
+              </div>
+              <button class="btn-ghost-sm" id="resetZoneBtn" hidden>แสดงทุกโซน</button>
+            </div>
+
+            <div class="bottle-stage">
+              <!-- Interactive SVG Bottle -->
+              <svg class="bottle-svg" viewBox="0 0 220 320" fill="none" role="img" aria-label="แผนผังตำแหน่งปัญหาบนขวดแก้ว">
+                <defs>
+                  <linearGradient id="glassBody" x1="55" y1="30" x2="165" y2="290" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38BDF8" stop-opacity="0.18" />
+                    <stop offset="0.5" stop-color="#E0F2FE" stop-opacity="0.32" />
+                    <stop offset="1" stop-color="#0284C7" stop-opacity="0.14" />
+                  </linearGradient>
+                  <linearGradient id="glassHighlight" x1="78" y1="40" x2="94" y2="280" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FFFFFF" stop-opacity="0.7" />
+                    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Base shadow -->
+                <ellipse cx="110" cy="296" rx="58" ry="8" fill="currentColor" opacity="0.08" />
+
+                <!-- ZONE F: Finish & Neck -->
+                <g class="bottle-zone" data-section="F" tabindex="0" role="button" aria-label="โซน F: ปากและคอขวด">
+                  <path class="zone-fill" d="M88 22h44v10c0 2-2 4-4 4h-1v42c0 6 3 12 8 16H85c5-4 8-10 8-16V36h-1c-2 0-4-2-4-4V22z" />
+                  <rect x="86" y="18" width="48" height="8" rx="3" class="zone-stroke" stroke-width="2" />
+                  <path d="M89 28h42M89 35h42" class="zone-stroke" stroke-width="1.5" opacity="0.65" />
+                  <path d="M93 36v42c0 6-3 12-8 16h50c-5-4-8-10-8-16V36" class="zone-stroke" stroke-width="2" />
+                </g>
+
+                <!-- ZONE G: Shoulder, Body & Seam -->
+                <g class="bottle-zone" data-section="G" tabindex="0" role="button" aria-label="โซน G: ไหล่ ลำตัว และตะเข็บ">
+                  <path class="zone-fill" d="M85 94h50c12 10 25 22 25 46v106H60V140c0-24 13-36 25-46z" />
+                  <path d="M85 94c-12 10-25 22-25 46v106h100V140c0-24-13-36-25-46" class="zone-stroke" stroke-width="2" />
+                  <!-- Vertical seam guide -->
+                  <line x1="110" y1="96" x2="110" y2="244" stroke="currentColor" stroke-dasharray="4 4" opacity="0.22" />
+                  <!-- Specular highlight -->
+                  <path d="M74 142c0-14 6-24 14-34v130H74V142z" fill="url(#glassHighlight)" pointer-events="none" />
+                </g>
+
+                <!-- ZONE H: Bottom & Baffle -->
+                <g class="bottle-zone" data-section="H" tabindex="0" role="button" aria-label="โซน H: ก้นขวดและแบ๊ฟเฟิล">
+                  <path class="zone-fill" d="M60 246h100v26c0 10-8 18-18 18H78c-10 0-18-8-18-18v-26z" />
+                  <path d="M60 246v26c0 10 8 18 18 18h64c10 0 18-8 18-18v-26" class="zone-stroke" stroke-width="2" />
+                  <path d="M84 282c8-9 44-9 52 0" class="zone-stroke" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.6" />
+                </g>
+
+                <!-- Callout Dots -->
+                <circle cx="136" cy="52" r="4" fill="#D97706" />
+                <line x1="140" y1="52" x2="176" y2="52" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2 2" />
+                <text x="180" y="56" font-size="11" font-weight="700" fill="#D97706">F</text>
+
+                <circle cx="160" cy="170" r="4" fill="#0284C7" />
+                <line x1="164" y1="170" x2="176" y2="170" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="2 2" />
+                <text x="180" y="174" font-size="11" font-weight="700" fill="#0284C7">G</text>
+
+                <circle cx="156" cy="272" r="4" fill="#6366F1" />
+                <line x1="160" y1="272" x2="176" y2="272" stroke="#6366F1" stroke-width="1.4" stroke-dasharray="2 2" />
+                <text x="180" y="276" font-size="11" font-weight="700" fill="#6366F1">H</text>
+              </svg>
+
+              <!-- Section Selector Buttons -->
+              <div class="zone-list" id="zoneList">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar above Grid -->
+      <div class="catalog-toolbar">
+        <div class="results-meta">
+          <span id="resultsCount">กำลังโหลดข้อมูล...</span>
+          <span class="active-filter-pill" id="activeFilterPill" hidden></span>
+        </div>
+        <div class="toolbar-controls">
+          <select id="sortSelect" class="select-input" aria-label="เรียงลำดับ">
+            <option value="ce">เรียงตามเลข CE (#1 → #901)</option>
+            <option value="cases">มีเคสจริง RBI / How-to-GF ก่อน</option>
+            <option value="checks">จุดตรวจสอบมากสุด</option>
+            <option value="name_th">ชื่อภาษาไทย (ก → ฮ)</option>
+            <option value="name_en">ชื่อภาษาอังกฤษ (A → Z)</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="มุมมอง">
+            <button class="view-btn active" data-layout="grid" title="มุมมองการ์ด">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="view-btn" data-layout="list" title="มุมมองรายการ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Defect Cards Container -->
+      <div id="defectGrid" class="defect-grid"></div>
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon">🔍</div>
+        <h3>ไม่พบปัญหาที่ตรงกับคำค้นหา</h3>
+        <p>ลองค้นหาด้วยคำสั้นลง เช่น "ร้าว", "ตะเข็บ", "ปาก", "Check" หรือล้างตัวกรองโซน</p>
+        <button class="btn-primary" id="clearAllFiltersBtn">แสดงปัญหาทั้งหมด</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RBI FIELD CASES ==================== -->
+    <section id="view-cases" class="view-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Verified Plant Experience • L11–L15</span>
+          <h2>เคสแก้ปัญหาจริงหน้างาน RBI</h2>
+          <p>บันทึกเหตุการณ์จริงจากไลน์ผลิต พร้อมสัญญาณ IQ Scan, สาเหตุรากเหง้า และวิธีแก้ไขที่ยืนยันผลแล้ว</p>
+        </div>
+      </div>
+      <div id="casesGrid" class="cases-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: RBI FACTORY CODES (343) ==================== -->
+    <section id="view-codes" class="view-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">RBI QA Standard Master</span>
+          <h2>ตารางรหัสปัญหาขวดโรงงาน RBI (343 รหัส)</h2>
+          <p>ค้นหารหัส Defect Code, ระดับความรุนแรง (Class 1–4) และเชื่อมโยงไปยังคู่มือแก้ไขปัญหาทันที</p>
+        </div>
+      </div>
+
+      <div class="codes-toolbar">
+        <div class="search-box search-box-sm">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input type="search" id="codeSearchInput" placeholder="ค้นหารหัส (เช่น 101, 205), ชื่อไทย หรือชื่ออังกฤษ..." />
+        </div>
+        <div class="severity-filters" id="severityFilters">
+          <button class="chip active" data-sev="all">ทุก Class</button>
+          <button class="chip chip-sev-1" data-sev="1">Class 1 (Critical)</button>
+          <button class="chip chip-sev-2" data-sev="2">Class 2 (Major)</button>
+          <button class="chip chip-sev-3" data-sev="3">Class 3 (Minor+)</button>
+          <button class="chip chip-sev-4" data-sev="4">Class 4 (Minor)</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="codes-table">
+          <thead>
+            <tr>
+              <th style="width:90px">รหัส RBI</th>
+              <th style="width:120px">ระดับ</th>
+              <th>ชื่อภาษาไทย</th>
+              <th>ชื่อภาษาอังกฤษ</th>
+              <th style="width:120px">โซน</th>
+              <th style="width:150px">คู่มือแก้ไข</th>
+            </tr>
+          </thead>
+          <tbody id="codesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FAVORITES ==================== -->
+    <section id="view-favorites" class="view-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Personal Quick Reference</span>
+          <h2>รายการปัญหาที่บันทึกไว้ (รายการโปรด)</h2>
+          <p>กดปุ่มดาว ★ บนการ์ดปัญหาที่พบบ่อยในไลน์ของคุณ เพื่อเปิดดูคู่มือแก้ไขได้เร็วขึ้น</p>
+        </div>
+      </div>
+      <div id="favGrid" class="defect-grid"></div>
+      <div id="favEmpty" class="empty-state" hidden>
+        <div class="empty-icon">☆</div>
+        <h3>ยังไม่มีรายการโปรด</h3>
+        <p>คลิกไอคอนดาวบนปัญหาขวดที่ต้องการเก็บไว้ดูด่วนได้เลยค่ะ</p>
+        <button class="btn-primary" id="goCatalogBtn">ไปที่คลังปัญหาขวด</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== DEFECT DETAIL MODAL ==================== -->
+  <div id="detailModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-topbar">
+        <div class="modal-nav-group">
+          <button class="icon-btn-sm" id="modalPrev" title="ปัญหาก่อนหน้า (←)">←</button>
+          <span class="modal-ce-pill" id="modalCePill">#01</span>
+          <span class="modal-sec-pill" id="modalSecPill">E • CRITICAL</span>
+          <button class="icon-btn-sm" id="modalNext" title="ปัญหาถัดไป (→)">→</button>
+        </div>
+        <div class="modal-action-group">
+          <button class="btn-ghost-sm" id="modalFavBtn">☆ บันทึกโปรด</button>
+          <button class="btn-ghost-sm" id="modalPrintBtn" title="พิมพ์ใบตรวจสอบ">🖨️ พิมพ์</button>
+          <button class="modal-close" id="modalClose" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IMAGE LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" aria-label="ปิดรูปขยาย">✕</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>RBI Glass Defect Atlas</strong> • สร้างจากฐานข้อมูล <code>jobcard.db</code> (CE-Consult 109 + RBI Process 3 + 343 RBI Codes)
+      </div>
+      <div>ทำงานออฟไลน์ได้ 100% • ออกแบบเพื่อทีมผลิตและควบคุมคุณภาพ RBI</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MALI FIRST-VISIT NAME MODAL ==================== -->
+  <div id="maliNameModal" class="auth-gate mali-welcome-gate" hidden role="dialog" aria-modal="true" aria-labelledby="maliAskTitle">
+    <div class="auth-card mali-welcome-card">
+      <div class="mali-welcome-avatar">
+        <img src="images/mali_happy.png" alt="น้องมะลิ" />
+      </div>
+      <div class="mali-pill">🌸 น้องมะลิ • ผู้ช่วยดูแลปัญหาขวด RBI</div>
+      <h2 id="maliAskTitle" class="auth-title">สวัสดีค่ะ พี่ชื่ออะไรคะ</h2>
+      <p class="auth-sub">บอกชื่อเล่นให้มะลิรู้จักหน่อยนะคะ มะลิจะได้ช่วยหาวิธีแก้ปัญหาขวดและชวนคุยกับพี่ได้ถูกคนค่ะ</p>
+      <form id="maliNameForm" class="auth-form">
+        <div class="auth-input-wrap">
+          <input
+            type="text"
+            id="maliNameInput"
+            placeholder="พิมพ์ชื่อเล่น เช่น วี่, ป๊อป, ต้น..."
+            maxlength="30"
+            enterkeyhint="done"
+            autocomplete="nickname"
+          />
+        </div>
+        <button type="submit" class="auth-submit mali-submit">เริ่มใช้งานเลยค่ะ 🌸</button>
+        <button type="button" class="mali-skip-btn" id="maliSkipBtn">ข้ามไปก่อน (เรียกพี่เฉยๆ)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING MALI COMPANION ==================== -->
+  <aside id="maliWidget" class="mali-widget" aria-live="polite">
+    <div id="maliBubble" class="mali-bubble">
+      <div class="mali-bubble-head">
+        <span class="mali-bubble-name">🌸 น้องมะลิ</span>
+        <div class="mali-bubble-tools">
+          <button type="button" class="mali-mini-btn" id="maliRenameBtn" title="เปลี่ยนชื่อที่มะลิเรียก">✏️</button>
+          <button type="button" class="mali-mini-btn" id="maliHideBubbleBtn" title="ซ่อนข้อความ" aria-label="ซ่อนข้อความ">✕</button>
+        </div>
+      </div>
+      <p id="maliSpeechText" class="mali-bubble-text"></p>
+      <div class="mali-bubble-foot">
+        <button type="button" class="mali-chat-btn" id="maliNextTipBtn">💬 คุยกับมะลิต่อ</button>
+      </div>
+    </div>
+    <button type="button" id="maliAvatarBtn" class="mali-avatar-btn" title="แตะเพื่อคุยกับน้องมะลิ" aria-label="คุยกับน้องมะลิ">
+      <img id="maliAvatarImg" src="images/mali_happy.png" alt="น้องมะลิ" />
+      <span class="mali-online-dot"></span>
+    </button>
+  </aside>
+
+  <script src="data/defects_data.enc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
